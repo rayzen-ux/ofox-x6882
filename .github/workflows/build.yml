@@ -4,15 +4,15 @@ on:
   workflow_dispatch:
     inputs:
       runner:
-        description: 'Runner label (ubuntu-22.04 or a large self-hosted label such as ofox-large)'
+        description: 'Runner label (ubuntu-24.04 or a large self-hosted label such as ofox-large)'
         required: true
-        default: 'ubuntu-22.04'
+        default: 'ubuntu-24.04'
         type: string
 
 jobs:
   build:
     runs-on: ${{ inputs.runner }}
-    timeout-minutes: 360
+    timeout-minutes: 350
 
     steps:
       - name: Checkout device tree
@@ -20,15 +20,11 @@ jobs:
 
       - name: Free disk space
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
-          sudo rm -rf /usr/local/share/boost /usr/lib/jvm
-          sudo apt-get clean
-          sudo fallocate -l 8G /swapfile
-          sudo chmod 600 /swapfile
-          sudo mkswap /swapfile
-          sudo swapon /swapfile
-          free -h
-          df -h
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo fallocate -l 12G /mnt/swap2 && sudo chmod 600 /mnt/swap2
+          sudo mkswap /mnt/swap2 && sudo swapon /mnt/swap2
+          sudo mkdir -p /mnt/ws /mnt/bz && sudo chown $USER /mnt/ws /mnt/bz
+          df -h; free -h
 
       - name: Install build dependencies
         run: |
@@ -46,15 +42,15 @@ jobs:
       - name: Sync OrangeFox 12.1 source
         run: |
           export PATH="$HOME/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
-          git clone https://gitlab.com/OrangeFox/sync.git sync
-          cd sync
-          ./orangefox_sync.sh --branch 12.1 --path "$GITHUB_WORKSPACE/fox"
+          git clone https://gitlab.com/OrangeFox/sync.git /mnt/ws/sync
+          cd /mnt/ws/sync
+          ./orangefox_sync.sh --branch 12.1 --path /mnt/ws/fox
 
       - name: Install X6882 device tree
         run: |
-          rm -rf fox/.repo
-          mkdir -p fox/device/infinix
-          cp -a device/infinix/Infinix-X6882 fox/device/infinix/
+          rm -rf /mnt/ws/fox/.repo
+          mkdir -p /mnt/ws/fox/device/infinix
+          cp -a "$GITHUB_WORKSPACE/device/infinix/Infinix-X6882" /mnt/ws/fox/device/infinix/
           df -h
 
       - name: Build vendor_boot
@@ -62,7 +58,7 @@ jobs:
           set +e
           set -xo pipefail
           export PATH="$HOME/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
-          cd fox
+          cd /mnt/ws/fox
           source build/envsetup.sh
           source device/infinix/Infinix-X6882/vendorsetup.sh
           export USE_CCACHE=0
@@ -76,6 +72,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: OrangeFox-X6882-vendor_boot
-          path: fox/out/target/product/Infinix-X6882/vendor_boot.img
+          path: /mnt/ws/fox/out/target/product/Infinix-X6882/vendor_boot.img
           if-no-files-found: error
           compression-level: 0
