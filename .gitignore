@@ -3,5 +3,6 @@ out/
 sync/
 fox/
 *.img
+!device/infinix/Infinix-X6882/prebuilt/dtb.img
 *.zip
 *.log
