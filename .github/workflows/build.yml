@@ -55,7 +55,7 @@ jobs:
       - name: Build vendor_boot
         run: |
           set +e
-          set -uxo pipefail
+          set -xo pipefail
           export PATH="$HOME/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
           cd fox
           source build/envsetup.sh
