@@ -23,6 +23,11 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
           sudo rm -rf /usr/local/share/boost /usr/lib/jvm
           sudo apt-get clean
+          sudo fallocate -l 8G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          free -h
           df -h
 
       - name: Install build dependencies
@@ -61,6 +66,8 @@ jobs:
           source build/envsetup.sh
           source device/infinix/Infinix-X6882/vendorsetup.sh
           export USE_CCACHE=0
+          export SOONG_JAVA_ARGS="-Xmx2g -XX:+UseParallelGC"
+          export NINJA_ARGS="-j2"
           lunch twrp_X6882-eng
           echo "LUNCH_RC=$? TARGET_PRODUCT=$TARGET_PRODUCT TARGET_DEVICE=$TARGET_DEVICE"
           mka vendorbootimage -j2
