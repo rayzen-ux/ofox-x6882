@@ -1,0 +1,7 @@
+.ccache/
+out/
+sync/
+fox/
+*.img
+*.zip
+*.log

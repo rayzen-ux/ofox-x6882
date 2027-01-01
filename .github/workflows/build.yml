@@ -1,0 +1,61 @@
+name: Build OrangeFox X6882
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: 'Runner label (ubuntu-22.04 or a large self-hosted label such as ofox-large)'
+        required: true
+        default: 'ubuntu-22.04'
+        type: string
+
+jobs:
+  build:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout device tree
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            openjdk-11-jdk git python3 curl zip unzip lz4 xz-utils zstd \
+            bc build-essential libncurses5 libssl-dev ccache rsync flex bison
+          mkdir -p "$HOME/bin"
+          curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o "$HOME/bin/repo"
+          chmod +x "$HOME/bin/repo"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          git config --global user.name "OpenCode"
+          git config --global user.email "opencode@localhost"
+
+      - name: Sync OrangeFox 12.1 source
+        run: |
+          export PATH="$HOME/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+          git clone https://gitlab.com/OrangeFox/sync.git sync
+          cd sync
+          ./orangefox_sync.sh --branch 12.1 --path "$GITHUB_WORKSPACE/fox"
+
+      - name: Install X6882 device tree
+        run: |
+          mkdir -p fox/device/infinix
+          cp -a device/infinix/Infinix-X6882 fox/device/infinix/
+
+      - name: Build vendor_boot
+        run: |
+          export PATH="$HOME/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+          cd fox
+          source build/envsetup.sh
+          source device/infinix/Infinix-X6882/vendorsetup.sh
+          lunch twrp_X6882-eng
+          mka vendorbootimage -j"$(nproc)"
+
+      - name: Upload vendor_boot image
+        uses: actions/upload-artifact@v4
+        with:
+          name: OrangeFox-X6882-vendor_boot
+          path: fox/out/target/product/Infinix-X6882/vendor_boot.img
+          if-no-files-found: error
+          compression-level: 0
