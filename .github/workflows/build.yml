@@ -18,6 +18,13 @@ jobs:
       - name: Checkout device tree
         uses: actions/checkout@v4
 
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
+          sudo rm -rf /usr/local/share/boost /usr/lib/jvm
+          sudo apt-get clean
+          df -h
+
       - name: Install build dependencies
         run: |
           sudo apt-get update
@@ -40,8 +47,10 @@ jobs:
 
       - name: Install X6882 device tree
         run: |
+          rm -rf fox/.repo
           mkdir -p fox/device/infinix
           cp -a device/infinix/Infinix-X6882 fox/device/infinix/
+          df -h
 
       - name: Build vendor_boot
         run: |
@@ -49,8 +58,9 @@ jobs:
           cd fox
           source build/envsetup.sh
           source device/infinix/Infinix-X6882/vendorsetup.sh
+          export USE_CCACHE=0
           lunch twrp_X6882-eng
-          mka vendorbootimage -j"$(nproc)"
+          mka vendorbootimage -j2
 
       - name: Upload vendor_boot image
         uses: actions/upload-artifact@v4
