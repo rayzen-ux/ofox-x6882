@@ -54,12 +54,15 @@ jobs:
 
       - name: Build vendor_boot
         run: |
+          set +e
+          set -uxo pipefail
           export PATH="$HOME/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
           cd fox
           source build/envsetup.sh
           source device/infinix/Infinix-X6882/vendorsetup.sh
           export USE_CCACHE=0
           lunch twrp_X6882-eng
+          echo "LUNCH_RC=$? TARGET_PRODUCT=$TARGET_PRODUCT TARGET_DEVICE=$TARGET_DEVICE"
           mka vendorbootimage -j2
 
       - name: Upload vendor_boot image
