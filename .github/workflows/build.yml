@@ -31,7 +31,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             openjdk-11-jdk git python3 curl zip unzip lz4 xz-utils zstd \
-            bc build-essential libncurses5 libssl-dev ccache rsync flex bison
+            bc build-essential libncurses-dev libssl-dev ccache rsync flex bison
           mkdir -p "$HOME/bin"
           curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o "$HOME/bin/repo"
           chmod +x "$HOME/bin/repo"
