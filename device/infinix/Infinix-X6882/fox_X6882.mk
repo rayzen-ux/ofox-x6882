@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 #
 
-OF_MAINTAINER := Rama982-Javas
+OF_MAINTAINER := rye Hartono
 
 OF_SCREEN_H := 2400
 OF_STATUS_H := 95
